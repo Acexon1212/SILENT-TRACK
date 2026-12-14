@@ -1,0 +1,13 @@
+{
+  "name": "SILENT-TRACK Intelligence Terminal",
+  "short_name": "SILENT-TRACK",
+  "description": "Authorized GPS device tracking and phone number intelligence.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e16",
+  "theme_color": "#0a0f18",
+  "icons": [
+    {"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
