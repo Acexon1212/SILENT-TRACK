@@ -5,6 +5,7 @@ from typing import Any
 import httpx
 import phonenumbers
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from phonenumbers import NumberParseException, PhoneNumberFormat, PhoneNumberType
 from phonenumbers.geocoder import description_for_number
@@ -12,6 +13,9 @@ from phonenumbers.phonenumberutil import number_type as get_number_type
 from phonenumbers.carrier import name_for_number
 
 app = FastAPI(title="SILENT-TRACK API", version="0.1.0")
+
+allowed_origins = [origin.strip() for origin in os.getenv("SILENT_TRACK_ALLOWED_ORIGINS", "https://acexon1212.github.io,http://localhost:8000,http://127.0.0.1:8000").split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_credentials=False, allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["Content-Type", "X-API-Key"])
 
 API_KEY = os.getenv("SILENT_TRACK_API_KEY", "")
 TRACCAR_BASE_URL = os.getenv("TRACCAR_BASE_URL", "").rstrip("/")
