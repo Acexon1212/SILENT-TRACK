@@ -26,42 +26,6 @@ $("analyzePhone").addEventListener("click",async()=>{
  // Number analysis remains local in this prototype; the GPS backend is separate.
 });
 
-// Local-only GPS permission test. Coordinates stay on this device and are never uploaded.
-let selfGpsWatchId = null;
-function renderSelfGps(position){
-  const c=position.coords;
-  $("selfGpsStatus").textContent="GPS ACTIVE · LOCAL ONLY";
-  $("selfGpsOutput").textContent=[
-    "Latitude: "+c.latitude.toFixed(6),
-    "Longitude: "+c.longitude.toFixed(6),
-    "Accuracy: ±"+Math.round(c.accuracy)+" metres",
-    "Updated: "+new Date(position.timestamp).toLocaleString(),
-    "",
-    "These coordinates remain in this browser. They are not sent to SILENT-TRACK or any server."
-  ].join("\n");
-}
-function stopSelfGps(){
-  if(selfGpsWatchId!==null){navigator.geolocation.clearWatch(selfGpsWatchId);selfGpsWatchId=null;}
-  $("stopSelfGps").disabled=true;
-  $("startSelfGps").disabled=false;
-  $("selfGpsStatus").textContent="GPS TEST STOPPED";
-}
-$("startSelfGps")?.addEventListener("click",()=>{
-  if(!window.isSecureContext){$("selfGpsStatus").textContent="HTTPS REQUIRED";$("selfGpsOutput").textContent="Open the official GitHub Pages HTTPS address to use browser GPS.";return;}
-  if(!("geolocation" in navigator)){$("selfGpsStatus").textContent="GPS NOT SUPPORTED";$("selfGpsOutput").textContent="This browser does not provide the Geolocation API.";return;}
-  $("selfGpsStatus").textContent="WAITING FOR LOCATION PERMISSION…";
-  $("selfGpsOutput").textContent="Approve the location request from Android. Keep this page open during the test.";
-  $("startSelfGps").disabled=true;
-  selfGpsWatchId=navigator.geolocation.watchPosition(renderSelfGps,(error)=>{
-    const messages={1:"Location permission was denied. Allow location access in Android site settings and try again.",2:"Your device could not determine a location. Check that Location is enabled and try outdoors.",3:"The GPS request timed out. Try again with a clearer view of the sky."};
-    $("selfGpsStatus").textContent="GPS TEST ERROR";
-    $("selfGpsOutput").textContent=messages[error.code]||error.message||"Unable to read location.";
-    stopSelfGps();
-  },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
-  $("stopSelfGps").disabled=false;
-});
-$("stopSelfGps")?.addEventListener("click",stopSelfGps);
-
 function loadSettings(){try{const x=JSON.parse(sessionStorage.getItem("silentTrackSettings")||"{}");state.apiUrl=x.apiUrl||"";state.apiKey=x.apiKey||"";$("apiUrl").value=state.apiUrl;$("apiKey").value=state.apiKey}catch{}}
 function saveSettings(){state.apiUrl=$("apiUrl").value.trim().replace(/\/$/,"");state.apiKey=$("apiKey").value.trim();sessionStorage.setItem("silentTrackSettings",JSON.stringify({apiUrl:state.apiUrl,apiKey:state.apiKey}));toast("Connection settings saved for this session.");}
 $("saveSettings").addEventListener("click",saveSettings);
