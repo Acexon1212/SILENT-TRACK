@@ -234,6 +234,9 @@ export default {
 
     try {
       if (url.pathname === "/health" && request.method === "GET") {
+        if (!env.DB) return json(request, { status: "degraded", detail: "D1 binding DB is missing." }, 503);
+        if (!env.ADMIN_API_KEY) return json(request, { status: "degraded", detail: "ADMIN_API_KEY secret is missing." }, 503);
+        await env.DB.prepare("SELECT 1 AS ok").first();
         return json(request, { status: "ok", service: "silent-track-cloudflare-api" });
       }
       if (url.pathname === "/owntracks" && request.method === "POST") {
