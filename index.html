@@ -61,6 +61,18 @@
         <div class="notice"><span>ⓘ</span><div><b>Device enrollment is required</b><p>Install a GPS client on a device you own or are authorized to manage, grant location permission, and configure it to report to your Traccar server.</p></div></div>
         <article class="panel"><div class="panel-heading"><div><span class="eyebrow">REGISTERED INVENTORY</span><h2>Your devices</h2></div><button class="button outline" id="refreshDevices">↻ Refresh</button></div><div class="empty-state"><div class="empty-icon">⌖</div><b id="deviceEmptyTitle">No device data connected</b><p id="deviceEmptyText">Configure the backend in Settings to load devices from Traccar. No location is being collected by this page.</p><button class="button primary" data-goto="settings">Configure backend</button></div><div id="deviceTable" class="table-wrap hidden"></div></article>
         <article class="panel setup-panel">
+          <div class="eyebrow">AUTHORIZED ENROLLMENT / STEP 2</div>
+          <h2>Connect background GPS reporting</h2>
+          <p class="muted-text">Create a private reporting credential for this phone. The phone must use OwnTracks and grant location permission before positions are sent.</p>
+          <label for="deviceName">Device name</label>
+          <input class="text-input" id="deviceName" type="text" maxlength="64" value="My Android phone" autocomplete="off">
+          <div class="button-row"><button class="button primary" id="createGpsDevice">Create OwnTracks credentials</button></div>
+          <div class="connection-feedback" id="enrollmentFeedback" aria-live="polite">Connect your backend in Settings before creating a device.</div>
+          <pre id="ownTracksConfig" class="gps-output hidden" aria-live="polite"></pre>
+          <div class="button-row"><button class="button outline hidden" id="copyOwnTracksConfig">Copy setup instructions</button></div>
+          <p class="fine-print warning-text">The generated configuration contains a device password. It is displayed once. Keep it private and do not send it to anyone.</p>
+        </article>
+        <article class="panel setup-panel">
           <div class="eyebrow">PERSONAL DEVICE TEST / STEP 1</div>
           <h2>Test this phone's GPS</h2>
           <p class="muted-text">Use this on your own phone. Your browser will ask permission before showing its location. This first test is local only: it does not upload or share your coordinates.</p>
