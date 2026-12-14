@@ -1,81 +1,55 @@
 # SILENT-TRACK
 
-A privacy-first, mobile-friendly device and phone intelligence platform.
+A privacy-first, mobile-friendly device and phone-number intelligence workspace.
 
-## Scope
+## Current architecture
 
-SILENT-TRACK combines two separate capabilities behind one interface:
+- **Frontend:** mobile-first PWA hosted on GitHub Pages.
+- **GPS receiver:** Cloudflare Worker source in the cloudflare folder.
+- **Position storage:** Cloudflare D1 database.
+- **Android GPS client:** OwnTracks, configured by the device owner to report to the private Worker endpoint.
+- **Phone intelligence:** local number formatting and basic numbering-region checks. It does not identify a subscriber or reveal GPS.
 
-1. **Authorized device tracking** — GPS positions reported by an enrolled phone or GPS tracker through a Traccar server.
-2. **Phone-number intelligence** — number parsing, validation, region and numbering metadata using Google's libphonenumber ecosystem. Optional carrier/fraud enrichment can be added through a separately configured provider.
+The current Cloudflare design does not need a Traccar server. The original FastAPI/Traccar prototype remains in the backend folder as a legacy reference.
 
-A phone number alone cannot reveal a device's live GPS coordinates. Location is available only when a device is enrolled and explicitly authorized to share it.
+## Features
 
-## Current implementation
+- Overview, Live devices, Phone intelligence, Location history, Geofences, Security and Settings.
+- Local-only browser GPS permission test.
+- Per-device enrollment credentials for OwnTracks HTTP reporting.
+- Per-device credential revocation.
+- Latest reported location and OpenStreetMap link in the device inventory.
+- API-key-protected dashboard administration.
+- SHA-256 hashes of device passwords stored in D1.
 
-- Responsive PWA-style frontend.
-- Dashboard sections for overview, devices, phone intelligence, location history, geofences and security.
-- Local phone-number parsing in the browser for basic country/format feedback.
-- FastAPI backend scaffold with API-key protection.
-- Traccar REST integration scaffold.
-- No covert tracking, number-to-GPS lookup, or live execution of actions on third-party devices.
+## Deploying the frontend
 
-## Architecture
+The public GitHub Pages site is:
 
-```text
-Mobile browser / installable PWA
-            |
-       FastAPI API
-       /         \
- Phone parser   Traccar REST API
- (libphonenumber)  |
-                Enrolled GPS devices
-```
+https://acexon1212.github.io/SILENT-TRACK/
 
-## Run the frontend
+GitHub Pages serves the static frontend only. It does not run the GPS backend.
 
-The frontend is static and can be hosted with GitHub Pages:
+## Deploying the backend
 
-- Publish the repository's root directory from the `main` branch.
-- Open the Pages URL over HTTPS.
-- The service worker enables basic offline app-shell caching.
+Follow cloudflare/README.md. It explains how to create the free-tier Cloudflare Worker and D1 database, configure the D1 binding and ADMIN_API_KEY secret, and connect the Worker URL in SILENT-TRACK Settings.
 
-## Run the backend locally
+The Worker source is in cloudflare/src/index.js and the database schema is in cloudflare/migrations/0001_init.sql.
 
-Python 3.11+ is recommended.
+**The backend source is committed but is not yet deployed or connected to a Cloudflare account.** The Live devices page will remain backend-offline until those Cloudflare setup steps are completed.
 
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-export SILENT_TRACK_API_KEY="replace-with-a-long-random-secret"
-export TRACCAR_BASE_URL="https://your-traccar-server.example"
-export TRACCAR_USERNAME="your-traccar-username"
-export TRACCAR_PASSWORD="your-traccar-password"
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
+## GPS and privacy rules
 
-On Windows, activate the virtual environment with `.venv\\Scripts\\activate`.
+- A phone number, IMEI or SIM serial does not independently provide live GPS coordinates.
+- GPS reports are accepted only from a device that has been enrolled with a generated per-device credential.
+- The phone owner must install and configure the GPS client and grant location permissions.
+- The local browser GPS test never uploads its coordinates.
+- Do not enroll devices without the owner's knowledge and permission.
+- This prototype is for a single owner and authorized devices. It is not ready for multi-user/public use without accounts, per-user authorization, access auditing, rate limiting, retention rules and additional security review.
 
-Set the frontend API URL in the app's Settings screen when the backend is deployed. Never put Traccar credentials or the API key in frontend JavaScript.
+## Legacy FastAPI prototype
 
-## Backend endpoints
-
-- `GET /health` — health check.
-- `POST /api/v1/phone/analyze` — parse and validate a phone number.
-- `GET /api/v1/devices` — retrieve devices from the configured Traccar account.
-- `GET /api/v1/positions` — retrieve latest authorized device positions from Traccar.
-
-All `/api/v1/*` routes require `X-API-Key`. Use HTTPS in production. Add proper user accounts, per-user authorization, audit logs, rate limiting, retention policies and consent records before exposing this to multiple users.
-
-## Important limitations
-
-- Phone-number parsing is not subscriber identification, precise address lookup, or GPS tracking.
-- Carrier and line-type information can be unavailable, outdated or affected by number portability.
-- Real-time device tracking requires an enrolled GPS device/client, location permissions, network access and a running Traccar server.
-- GitHub Pages hosts only the static frontend; it does not run the Python backend.
-- Map tiles and third-party lookup services have their own availability, privacy and usage terms.
+The backend folder contains the earlier FastAPI and Traccar REST proxy scaffold. It is not wired to the current Cloudflare Worker frontend flow. Do not configure both paths at the same time.
 
 ## License
 
