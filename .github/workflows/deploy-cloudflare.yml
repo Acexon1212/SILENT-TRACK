@@ -62,3 +62,5 @@ jobs:
             exit 1
           fi
           printf '%s' "$SILENT_TRACK_ADMIN_API_KEY" | npx wrangler secret put ADMIN_API_KEY --name silent-track-api
+
+# Re-deploy to synchronize the rotated dashboard admin key.
